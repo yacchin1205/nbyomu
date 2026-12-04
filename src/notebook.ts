@@ -18,6 +18,7 @@ import {
   standardRendererFactories
 } from '@jupyterlab/rendermime';
 import { Widget } from '@lumino/widgets';
+import { joinSource } from './source-text';
 
 const languages = new EditorLanguageRegistry();
 for (const language of EditorLanguageRegistry.getDefaultLanguages()) {
@@ -48,19 +49,16 @@ class BaseUrlResolver implements IRenderMime.IResolver {
   }
 }
 
-export function joinSource(source: nbformat.MultilineString): string {
-  return typeof source === 'string' ? source : source.join('');
-}
-
 /**
  * Render a notebook into `host` as untrusted content, the way JupyterLab
- * renders a notebook it has not trusted.
+ * renders a notebook it has not trusted. Returns the node of each cell, in
+ * the order of `notebook.cells`.
  */
 export async function renderNotebook(
   notebook: nbformat.INotebookContent,
   host: HTMLElement,
   baseUrl: URL
-): Promise<void> {
+): Promise<HTMLElement[]> {
   if (notebook.nbformat !== 4) {
     throw new Error(`Unsupported nbformat: ${notebook.nbformat}`);
   }
@@ -76,28 +74,34 @@ export async function renderNotebook(
     ? mimeTypes.getMimeTypeByLanguage(notebook.metadata.language_info)
     : 'text/plain';
 
+  const nodes: HTMLElement[] = [];
   for (const cell of notebook.cells) {
     const source = joinSource(cell.source);
     switch (cell.cell_type) {
       case 'markdown':
-        await renderMarkdownCell(
-          host,
-          source,
-          cell as nbformat.IMarkdownCell,
-          rendermime,
-          resolver
+        nodes.push(
+          await renderMarkdownCell(
+            host,
+            source,
+            cell as nbformat.IMarkdownCell,
+            rendermime,
+            resolver
+          )
         );
         break;
       case 'code':
-        renderCodeCell(host, source, cell as nbformat.ICodeCell, codeMimeType, rendermime);
+        nodes.push(
+          renderCodeCell(host, source, cell as nbformat.ICodeCell, codeMimeType, rendermime)
+        );
         break;
       case 'raw':
-        renderRawCell(host, source);
+        nodes.push(renderRawCell(host, source));
         break;
       default:
         throw new Error(`Unknown cell type: ${cell.cell_type}`);
     }
   }
+  return nodes;
 }
 
 /**
@@ -107,8 +111,7 @@ export async function renderNotebook(
  */
 function createCell(
   host: HTMLElement,
-  type: string,
-  source: string
+  type: string
 ): {
   node: HTMLElement;
   inputArea: HTMLElement;
@@ -123,11 +126,7 @@ function createCell(
   const prompt = document.createElement('div');
   prompt.className = 'lm-Widget jp-InputPrompt jp-InputArea-prompt';
   inputArea.appendChild(prompt);
-  inputWrapper.append(
-    createCollapser('jp-InputCollapser jp-Cell-inputCollapser'),
-    inputArea,
-    createCopyButton(source)
-  );
+  inputWrapper.append(createCollapser('jp-InputCollapser jp-Cell-inputCollapser'), inputArea);
   node.appendChild(inputWrapper);
   host.appendChild(node);
   return { node, inputArea, prompt };
@@ -140,22 +139,6 @@ function createCollapser(type: string): HTMLElement {
   child.className = 'jp-Collapser-child';
   collapser.appendChild(child);
   return collapser;
-}
-
-function createCopyButton(source: string): HTMLElement {
-  const button = document.createElement('button');
-  button.className = 'nbyomu-CopyButton';
-  button.type = 'button';
-  button.textContent = 'Copy';
-  button.title = 'Copy cell source';
-  button.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(source);
-    button.textContent = 'Copied';
-    setTimeout(() => {
-      button.textContent = 'Copy';
-    }, 1500);
-  });
-  return button;
 }
 
 // Defaults of JupyterLab's notebook settings (codeCellConfig, rawCellConfig).
@@ -189,8 +172,8 @@ async function renderMarkdownCell(
   cell: nbformat.IMarkdownCell,
   rendermime: RenderMimeRegistry,
   resolver: IRenderMime.IResolver
-): Promise<void> {
-  const { inputArea } = createCell(host, 'jp-MarkdownCell jp-mod-rendered', source);
+): Promise<HTMLElement> {
+  const { node, inputArea } = createCell(host, 'jp-MarkdownCell jp-mod-rendered');
   const attachments = new AttachmentsModel({ values: cell.attachments });
   const cellRendermime = rendermime.clone({
     resolver: new AttachmentsResolver({
@@ -204,6 +187,7 @@ async function renderMarkdownCell(
     cellRendermime.createModel({ data: { 'text/markdown': source }, trusted: false })
   );
   Widget.attach(renderer, inputArea);
+  return node;
 }
 
 function renderCodeCell(
@@ -212,13 +196,13 @@ function renderCodeCell(
   cell: nbformat.ICodeCell,
   mimeType: string,
   rendermime: RenderMimeRegistry
-): void {
-  const { node, inputArea, prompt } = createCell(host, 'jp-CodeCell', source);
+): HTMLElement {
+  const { node, inputArea, prompt } = createCell(host, 'jp-CodeCell');
   prompt.textContent = `[${cell.execution_count ?? ' '}]:`;
   inputArea.appendChild(createEditor(source, mimeType, CODE_CELL_CONFIG));
   if (cell.outputs.length === 0) {
     node.classList.add('jp-mod-noOutputs');
-    return;
+    return node;
   }
   const outputWrapper = document.createElement('div');
   outputWrapper.className = 'lm-Widget lm-Panel jp-Cell-outputWrapper';
@@ -230,9 +214,11 @@ function renderCodeCell(
   });
   outputArea.addClass('jp-Cell-outputArea');
   Widget.attach(outputArea, outputWrapper);
+  return node;
 }
 
-function renderRawCell(host: HTMLElement, source: string): void {
-  const { inputArea } = createCell(host, 'jp-RawCell', source);
+function renderRawCell(host: HTMLElement, source: string): HTMLElement {
+  const { node, inputArea } = createCell(host, 'jp-RawCell');
   inputArea.appendChild(createEditor(source, 'text/plain', RAW_CELL_CONFIG));
+  return node;
 }

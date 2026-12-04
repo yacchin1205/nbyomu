@@ -6,6 +6,7 @@ import './style.css';
 
 import type * as nbformat from '@jupyterlab/nbformat';
 import { renderNotebook } from './notebook';
+import { CellSelection } from './selection';
 import { resolveSource, specFromUrl } from './source';
 import { renderToc } from './toc';
 
@@ -13,6 +14,7 @@ const notebookHost = document.getElementById('notebook')!;
 const tocHost = document.getElementById('toc')!;
 const sourceLink = document.getElementById('source-link') as HTMLAnchorElement;
 const message = document.getElementById('message')!;
+const toast = document.getElementById('toast')!;
 const form = document.getElementById('open-form') as HTMLFormElement;
 const input = document.getElementById('open-input') as HTMLInputElement;
 
@@ -50,7 +52,12 @@ async function load(spec: string): Promise<void> {
   }
   const notebook = (await response.json()) as nbformat.INotebookContent;
   message.textContent = '';
-  await renderNotebook(notebook, notebookHost, fetchUrl);
+  const nodes = await renderNotebook(notebook, notebookHost, fetchUrl);
+  new CellSelection(notebookHost, notebook.cells, nodes, count => {
+    toast.textContent = `Copied ${count} ${count === 1 ? 'cell' : 'cells'}`;
+    toast.classList.add('nbyomu-mod-visible');
+    setTimeout(() => toast.classList.remove('nbyomu-mod-visible'), 1500);
+  });
   renderToc(notebookHost, tocHost);
   const title = notebookHost.querySelector('.jp-RenderedMarkdown h1');
   if (title) {

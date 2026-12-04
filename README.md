@@ -18,6 +18,10 @@ The hash is never sent to a server, so a link to a notebook stays between the pe
 
 Notebooks are rendered as untrusted, as JupyterLab renders a notebook it has not trusted: HTML is sanitized and JavaScript outputs do not run.
 
+## Copying cells
+
+Select cells as in JupyterLab's command mode: click a cell, Shift+click or Shift+ArrowUp/ArrowDown to extend the selection, ArrowUp/ArrowDown or K/J to move. C or Ctrl/Cmd+C copies the selected cells, outputs included, in JupyterLab's format: a JSON array of cells as text. JupyterLab pastes them as cells with V when "Use system clipboard for copy/cut/paste of cells" (`useSystemClipboardForCells`) is enabled in its notebook settings; elsewhere the JSON is pasted as text. Selected text is copied as text, as usual.
+
 ## Google Drive
 
 Drive's download URLs refuse cross-site requests from browsers, so nbyomu reads Drive files through the Drive API, which needs an API key. Create one in a Google Cloud project with:
