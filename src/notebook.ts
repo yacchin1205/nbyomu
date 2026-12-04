@@ -102,7 +102,8 @@ export async function renderNotebook(
 
 /**
  * Append the frame of a cell to `host`; Lumino widgets can only be attached
- * to nodes already in the document.
+ * to nodes already in the document. The frame copies the DOM and classes of
+ * JupyterLab's cell widgets, which its stylesheets expect.
  */
 function createCell(
   host: HTMLElement,
@@ -114,18 +115,31 @@ function createCell(
   prompt: HTMLElement;
 } {
   const node = document.createElement('div');
-  node.className = `jp-Cell ${type} jp-Notebook-cell`;
+  node.className = `lm-Widget jp-Cell ${type} jp-Notebook-cell`;
   const inputWrapper = document.createElement('div');
-  inputWrapper.className = 'jp-Cell-inputWrapper';
+  inputWrapper.className = 'lm-Widget lm-Panel jp-Cell-inputWrapper';
   const inputArea = document.createElement('div');
-  inputArea.className = 'jp-InputArea jp-Cell-inputArea';
+  inputArea.className = 'lm-Widget jp-InputArea jp-Cell-inputArea';
   const prompt = document.createElement('div');
-  prompt.className = 'jp-InputPrompt jp-InputArea-prompt';
+  prompt.className = 'lm-Widget jp-InputPrompt jp-InputArea-prompt';
   inputArea.appendChild(prompt);
-  inputWrapper.append(inputArea, createCopyButton(source));
+  inputWrapper.append(
+    createCollapser('jp-InputCollapser jp-Cell-inputCollapser'),
+    inputArea,
+    createCopyButton(source)
+  );
   node.appendChild(inputWrapper);
   host.appendChild(node);
   return { node, inputArea, prompt };
+}
+
+function createCollapser(type: string): HTMLElement {
+  const collapser = document.createElement('div');
+  collapser.className = `lm-Widget jp-Collapser ${type}`;
+  const child = document.createElement('div');
+  child.className = 'jp-Collapser-child';
+  collapser.appendChild(child);
+  return collapser;
 }
 
 function createCopyButton(source: string): HTMLElement {
@@ -154,7 +168,7 @@ function createEditor(
   config: Record<string, unknown>
 ): HTMLElement {
   const host = document.createElement('div');
-  host.className = 'jp-InputArea-editor';
+  host.className = 'lm-Widget jp-InputArea-editor';
   host.dataset.type = 'inline';
   const model = new CodeEditor.Model({ mimeType });
   model.sharedModel.setSource(source);
@@ -207,7 +221,8 @@ function renderCodeCell(
     return;
   }
   const outputWrapper = document.createElement('div');
-  outputWrapper.className = 'jp-Cell-outputWrapper';
+  outputWrapper.className = 'lm-Widget lm-Panel jp-Cell-outputWrapper';
+  outputWrapper.appendChild(createCollapser('jp-OutputCollapser jp-Cell-outputCollapser'));
   node.appendChild(outputWrapper);
   const outputArea = new OutputArea({
     model: new OutputAreaModel({ values: cell.outputs, trusted: false }),

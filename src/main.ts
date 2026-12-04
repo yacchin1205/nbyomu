@@ -1,6 +1,7 @@
 import '@jupyterlab/theme-light-extension/style/variables.css';
 import '@jupyterlab/theme-light-extension/style/theme.css';
 import '@jupyterlab/notebook/style/index.css';
+import '@jupyterlab/mathjax-extension/style/index.css';
 import './style.css';
 
 import type * as nbformat from '@jupyterlab/nbformat';
