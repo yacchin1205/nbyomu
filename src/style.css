@@ -1,0 +1,151 @@
+body {
+  margin: 0;
+  background: var(--jp-layout-color0);
+  color: var(--jp-ui-font-color1);
+  font-family: var(--jp-ui-font-family);
+  font-size: var(--jp-ui-font-size1);
+}
+
+.nbyomu-Header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  padding: 8px 16px;
+  background: var(--jp-layout-color1);
+  border-bottom: var(--jp-border-width) solid var(--jp-border-color1);
+}
+
+.nbyomu-Logo {
+  font-weight: bold;
+  color: var(--jp-ui-font-color0);
+  text-decoration: none;
+}
+
+.nbyomu-SourceLink {
+  overflow: hidden;
+  color: var(--jp-ui-font-color2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nbyomu-Home {
+  max-width: 720px;
+  margin: 48px auto;
+  padding: 0 16px;
+}
+
+.nbyomu-Home form {
+  display: flex;
+  gap: 8px;
+}
+
+.nbyomu-Home input {
+  flex: 1;
+  padding: 6px 8px;
+}
+
+.nbyomu-mod-viewing .nbyomu-Home {
+  display: none;
+}
+
+.nbyomu-Message {
+  margin: 16px;
+  color: var(--jp-ui-font-color1);
+  white-space: pre-wrap;
+}
+
+.nbyomu-Message:empty {
+  display: none;
+}
+
+.nbyomu-Body {
+  display: flex;
+  align-items: flex-start;
+}
+
+.nbyomu-Toc {
+  position: sticky;
+  top: 41px;
+  flex: 0 0 260px;
+  max-height: calc(100vh - 41px);
+  overflow-y: auto;
+  border-right: var(--jp-border-width) solid var(--jp-border-color2);
+}
+
+.nbyomu-Toc:empty {
+  display: none;
+}
+
+.nbyomu-Toc ul {
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+}
+
+.nbyomu-Toc button {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  color: var(--jp-ui-font-color1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nbyomu-Toc button:hover {
+  background: var(--jp-layout-color2);
+}
+
+.nbyomu-Toc li[data-level='2'] button {
+  padding-left: 20px;
+}
+
+.nbyomu-Toc li[data-level='3'] button {
+  padding-left: 32px;
+}
+
+.nbyomu-Toc li[data-level='4'] button {
+  padding-left: 44px;
+}
+
+.nbyomu-Toc li[data-level='5'] button {
+  padding-left: 56px;
+}
+
+.nbyomu-Toc li[data-level='6'] button {
+  padding-left: 68px;
+}
+
+.nbyomu-Body .jp-Notebook {
+  flex: 1;
+  min-width: 0;
+  padding: var(--jp-notebook-padding);
+}
+
+.jp-Cell-inputWrapper {
+  position: relative;
+}
+
+.nbyomu-CopyButton {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 2px 8px;
+  border: var(--jp-border-width) solid var(--jp-border-color1);
+  border-radius: var(--jp-border-radius);
+  background: var(--jp-layout-color1);
+  color: var(--jp-ui-font-color1);
+  font-size: var(--jp-ui-font-size0);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.jp-Cell:hover .nbyomu-CopyButton,
+.nbyomu-CopyButton:focus-visible {
+  opacity: 1;
+}

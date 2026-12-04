@@ -1,0 +1,32 @@
+{
+  "name": "nbyomu",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@jupyterlab/apputils": "^4.7.7",
+    "@jupyterlab/attachments": "^4.6.7",
+    "@jupyterlab/cells": "^4.6.7",
+    "@jupyterlab/codeeditor": "^4.6.7",
+    "@jupyterlab/codemirror": "^4.6.7",
+    "@jupyterlab/markedparser-extension": "^4.6.7",
+    "@jupyterlab/mathjax-extension": "^4.6.7",
+    "@jupyterlab/nbformat": "^4.6.7",
+    "@jupyterlab/notebook": "^4.6.7",
+    "@jupyterlab/outputarea": "^4.6.7",
+    "@jupyterlab/rendermime": "^4.6.7",
+    "@jupyterlab/theme-light-extension": "^4.6.7",
+    "@lumino/widgets": "^2.11.0",
+    "style-mod": "^4.1.5"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

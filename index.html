@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>nbyomu</title>
+  </head>
+  <body>
+    <header class="nbyomu-Header">
+      <a class="nbyomu-Logo" href="./">nbyomu</a>
+      <a id="source-link" class="nbyomu-SourceLink" target="_blank" rel="noopener noreferrer"></a>
+    </header>
+    <section class="nbyomu-Home">
+      <h1>nbyomu</h1>
+      <p>View a Jupyter notebook from a public URL, rendered the way JupyterLab renders it.</p>
+      <form id="open-form">
+        <input
+          id="open-input"
+          type="url"
+          required
+          placeholder="https://drive.google.com/file/d/…/view"
+        />
+        <button type="submit">Open</button>
+      </form>
+      <p>Supported: Google Drive files shared with “Anyone with the link”, GitHub files, and any URL that allows cross-origin reads.</p>
+    </section>
+    <p id="message" class="nbyomu-Message"></p>
+    <div class="nbyomu-Body">
+      <nav id="toc" class="nbyomu-Toc"></nav>
+      <main id="notebook" class="jp-Notebook"></main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
