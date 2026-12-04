@@ -1,4 +1,10 @@
-body {
+/*
+ * The body carries .jp-ThemedContainer, which JupyterLab's rendered markdown
+ * styles require, but whose rule sizes the app shell to the window and hides
+ * overflow. The page itself has to scroll.
+ */
+body.jp-ThemedContainer {
+  overflow: visible;
   margin: 0;
   background: var(--jp-layout-color0);
   color: var(--jp-ui-font-color1);
