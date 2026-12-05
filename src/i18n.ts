@@ -1,6 +1,6 @@
 const en = {
   'home.description':
-    'View a Jupyter notebook from a public URL, rendered the way JupyterLab renders it.',
+    'View a Jupyter notebook that can be reached by URL in a dedicated viewer.',
   'home.open': 'Open',
   'home.supported':
     'Supported: Google Drive files shared with “Anyone with the link”, GitHub files, and any URL that allows cross-origin reads.',
@@ -25,7 +25,7 @@ const en = {
 
 const ja: Record<keyof typeof en, string> = {
   'home.description':
-    '公開URLのJupyter NotebookをJupyterLabと同じ描画で閲覧します。',
+    'URLで参照可能なJupyter Notebookを専用ビューで閲覧できます。',
   'home.open': '開く',
   'home.supported':
     '対応: 「リンクを知っている全員」に共有したGoogle Driveのファイル、GitHubのファイル、クロスオリジンでの読み込みを許可したURL。',
