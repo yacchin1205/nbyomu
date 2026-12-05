@@ -5,6 +5,7 @@ import '@jupyterlab/mathjax-extension/style/index.css';
 import './style.css';
 
 import type * as nbformat from '@jupyterlab/nbformat';
+import { rejoinLines } from './multiline';
 import { renderNotebook } from './notebook';
 import { CellSelection } from './selection';
 import { resolveSource, specFromUrl } from './source';
@@ -51,6 +52,7 @@ async function load(spec: string): Promise<void> {
     );
   }
   const notebook = (await response.json()) as nbformat.INotebookContent;
+  rejoinLines(notebook);
   message.textContent = '';
   const nodes = await renderNotebook(notebook, notebookHost, fetchUrl);
   new CellSelection(notebookHost, notebook.cells, nodes, count => {

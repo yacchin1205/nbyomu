@@ -21,6 +21,7 @@
     "@jupyterlab/outputarea": "^4.6.7",
     "@jupyterlab/rendermime": "^4.6.7",
     "@jupyterlab/theme-light-extension": "^4.6.7",
+    "@jupyterlab/ui-components": "^4.6.7",
     "@lumino/widgets": "^2.11.0",
     "style-mod": "^4.1.5"
   },

@@ -17,8 +17,9 @@ import {
   RenderMimeRegistry,
   standardRendererFactories
 } from '@jupyterlab/rendermime';
+import { collapseIcon, expandIcon } from '@jupyterlab/ui-components';
 import { Widget } from '@lumino/widgets';
-import { joinSource } from './source-text';
+import { joinSource } from './multiline';
 
 const languages = new EditorLanguageRegistry();
 for (const language of EditorLanguageRegistry.getDefaultLanguages()) {
@@ -210,11 +211,47 @@ function renderCodeCell(
   node.appendChild(outputWrapper);
   const outputArea = new OutputArea({
     model: new OutputAreaModel({ values: cell.outputs, trusted: false }),
-    rendermime
+    rendermime,
+    promptOverlay: true
   });
   outputArea.addClass('jp-Cell-outputArea');
+  const setScrolled = (scrolled: boolean) => {
+    node.classList.toggle(OUTPUTS_SCROLLED_CLASS, scrolled);
+    updatePromptOverlayIcon(node);
+  };
+  outputArea.toggleScrolling.connect(() =>
+    setScrolled(!node.classList.contains(OUTPUTS_SCROLLED_CLASS))
+  );
+  outputArea.initialize.connect(() => updatePromptOverlayIcon(node));
+  // As CodeCell.loadScrolledState: 'auto' is not scrolled.
+  setScrolled(cell.metadata.scrolled === true);
   Widget.attach(outputArea, outputWrapper);
   return node;
+}
+
+const OUTPUTS_SCROLLED_CLASS = 'jp-mod-outputsScrolled';
+
+/**
+ * As CodeCell.updatePromptOverlayIcon: show the icon for toggling the
+ * scrolling of outputs on the prompt overlay, when it is tall enough.
+ */
+function updatePromptOverlayIcon(node: HTMLElement): void {
+  const overlay = node.querySelector<HTMLElement>('.jp-OutputArea-promptOverlay');
+  if (!overlay) {
+    return;
+  }
+  const ICON_HEIGHT = 16 + 4 + 4;
+  if (overlay.clientHeight <= ICON_HEIGHT) {
+    overlay.firstChild?.remove();
+    return;
+  }
+  if (node.classList.contains(OUTPUTS_SCROLLED_CLASS)) {
+    expandIcon.element({ container: overlay });
+    overlay.title = 'Expand Output';
+  } else {
+    collapseIcon.element({ container: overlay });
+    overlay.title = 'Collapse Output';
+  }
 }
 
 function renderRawCell(host: HTMLElement, source: string): HTMLElement {

@@ -1,5 +1,5 @@
 import type * as nbformat from '@jupyterlab/nbformat';
-import { joinSource } from './source-text';
+import { joinSource } from './multiline';
 
 // The classes JupyterLab's notebook widget puts on selected cells.
 const ACTIVE_CLASS = 'jp-mod-active';
