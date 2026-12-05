@@ -19,6 +19,7 @@ import {
 } from '@jupyterlab/rendermime';
 import { collapseIcon, expandIcon } from '@jupyterlab/ui-components';
 import { Widget } from '@lumino/widgets';
+import { t } from './i18n';
 import { joinSource } from './multiline';
 
 const languages = new EditorLanguageRegistry();
@@ -61,7 +62,7 @@ export async function renderNotebook(
   baseUrl: URL
 ): Promise<HTMLElement[]> {
   if (notebook.nbformat !== 4) {
-    throw new Error(`Unsupported nbformat: ${notebook.nbformat}`);
+    throw new Error(t('error.unsupportedNbformat', { version: notebook.nbformat }));
   }
   const resolver = new BaseUrlResolver(baseUrl);
   const rendermime = new RenderMimeRegistry({
@@ -247,10 +248,10 @@ function updatePromptOverlayIcon(node: HTMLElement): void {
   }
   if (node.classList.contains(OUTPUTS_SCROLLED_CLASS)) {
     expandIcon.element({ container: overlay });
-    overlay.title = 'Expand Output';
+    overlay.title = t('output.expand');
   } else {
     collapseIcon.element({ container: overlay });
-    overlay.title = 'Collapse Output';
+    overlay.title = t('output.collapse');
   }
 }
 

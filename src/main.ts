@@ -5,6 +5,7 @@ import '@jupyterlab/mathjax-extension/style/index.css';
 import './style.css';
 
 import type * as nbformat from '@jupyterlab/nbformat';
+import { language, t, translatePage } from './i18n';
 import { rejoinLines } from './multiline';
 import { renderNotebook } from './notebook';
 import { CellSelection } from './selection';
@@ -19,9 +20,20 @@ const toast = document.getElementById('toast')!;
 const form = document.getElementById('open-form') as HTMLFormElement;
 const input = document.getElementById('open-input') as HTMLInputElement;
 
+translatePage();
+
+function showError(error: unknown): never {
+  message.textContent = String(error);
+  throw error;
+}
+
 form.addEventListener('submit', event => {
   event.preventDefault();
-  location.hash = specFromUrl(input.value);
+  try {
+    location.hash = specFromUrl(input.value);
+  } catch (error) {
+    showError(error);
+  }
 });
 
 window.addEventListener('hashchange', () => {
@@ -36,18 +48,19 @@ async function load(spec: string): Promise<void> {
   });
   sourceLink.href = pageUrl.href;
   sourceLink.textContent = pageUrl.href;
-  message.textContent = 'Loading…';
+  message.textContent = t('loading');
   // Errors name pageUrl: fetchUrl may carry the API key.
   const response = await fetch(fetchUrl).catch((error: unknown) => {
     // The browser hides why a request failed; CORS is the usual cause here.
-    throw new Error(
-      `Failed to fetch ${pageUrl.href}. The server may not allow cross-origin reads.`,
-      { cause: error }
-    );
+    throw new Error(t('error.fetch', { url: pageUrl.href }), { cause: error });
   });
   if (!response.ok) {
     throw new Error(
-      `Failed to fetch ${pageUrl.href}: ${response.status} ${response.statusText}\n` +
+      t('error.fetchStatus', {
+        url: pageUrl.href,
+        status: `${response.status} ${response.statusText}`
+      }) +
+        '\n' +
         (await response.text())
     );
   }
@@ -56,7 +69,8 @@ async function load(spec: string): Promise<void> {
   message.textContent = '';
   const nodes = await renderNotebook(notebook, notebookHost, fetchUrl);
   new CellSelection(notebookHost, notebook.cells, nodes, count => {
-    toast.textContent = `Copied ${count} ${count === 1 ? 'cell' : 'cells'}`;
+    const plural = new Intl.PluralRules(language).select(count) === 'one' ? 'one' : 'other';
+    toast.textContent = t(`copied.${plural}`, { count });
     toast.classList.add('nbyomu-mod-visible');
     setTimeout(() => toast.classList.remove('nbyomu-mod-visible'), 1500);
   });
@@ -70,8 +84,5 @@ async function load(spec: string): Promise<void> {
 const spec = location.hash.slice(1);
 if (spec) {
   document.body.classList.add('nbyomu-mod-viewing');
-  load(spec).catch((error: unknown) => {
-    message.textContent = String(error);
-    throw error;
-  });
+  load(spec).catch(showError);
 }

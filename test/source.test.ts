@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { t } from '../src/i18n';
 import { resolveSource, specFromUrl } from '../src/source';
 
 describe('resolveSource', () => {
@@ -13,7 +14,7 @@ describe('resolveSource', () => {
   });
 
   it('rejects a Google Drive file when no API key was configured', () => {
-    expect(() => resolveSource('gd/1AbC', {})).toThrow(/API key/);
+    expect(() => resolveSource('gd/1AbC', {})).toThrow(t('error.noApiKey'));
   });
 
   it('resolves a GitHub path to raw.githubusercontent.com', () => {

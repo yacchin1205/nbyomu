@@ -16,6 +16,8 @@ Paste a URL on the top page, or link to the viewer with the source in the locati
 
 The hash is never sent to a server, so a link to a notebook stays between the people who share it and the host of the notebook.
 
+The interface follows the browser's preferred languages: Japanese or English.
+
 Notebooks are rendered as untrusted, as JupyterLab renders a notebook it has not trusted: HTML is sanitized and JavaScript outputs do not run.
 
 ## Copying cells
