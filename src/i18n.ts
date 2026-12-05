@@ -5,6 +5,7 @@ const en = {
   'home.supported':
     'Supported: Google Drive files shared with “Anyone with the link”, GitHub files, and any URL that allows cross-origin reads.',
   loading: 'Loading…',
+  'source.open': 'Open the original in a new window',
   'copied.one': 'Copied {count} cell',
   'copied.other': 'Copied {count} cells',
   'output.expand': 'Expand Output',
@@ -30,6 +31,7 @@ const ja: Record<keyof typeof en, string> = {
   'home.supported':
     '対応: 「リンクを知っている全員」に共有したGoogle Driveのファイル、GitHubのファイル、クロスオリジンでの読み込みを許可したURL。',
   loading: '読み込み中…',
+  'source.open': '元のファイルを新しいウィンドウで開く',
   'copied.one': '{count}セルをコピーしました',
   'copied.other': '{count}セルをコピーしました',
   'output.expand': '出力を展開',
@@ -69,10 +71,13 @@ export function t(key: MessageKey, params: Record<string, string | number> = {})
   });
 }
 
-/** Translate the elements of the page marked with `data-i18n`. */
+/** Translate the text (`data-i18n`) and titles (`data-i18n-title`) of the page. */
 export function translatePage(): void {
   document.documentElement.lang = language;
   for (const element of document.querySelectorAll<HTMLElement>('[data-i18n]')) {
     element.textContent = t(element.dataset.i18n as MessageKey);
+  }
+  for (const element of document.querySelectorAll<HTMLElement>('[data-i18n-title]')) {
+    element.title = t(element.dataset.i18nTitle as MessageKey);
   }
 }

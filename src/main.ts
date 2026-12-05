@@ -5,6 +5,7 @@ import '@jupyterlab/mathjax-extension/style/index.css';
 import './style.css';
 
 import type * as nbformat from '@jupyterlab/nbformat';
+import { launchIcon } from '@jupyterlab/ui-components';
 import { language, t, translatePage } from './i18n';
 import { rejoinLines } from './multiline';
 import { renderNotebook } from './notebook';
@@ -15,6 +16,7 @@ import { renderToc } from './toc';
 const notebookHost = document.getElementById('notebook')!;
 const tocHost = document.getElementById('toc')!;
 const sourceLink = document.getElementById('source-link') as HTMLAnchorElement;
+const sourceUrl = document.getElementById('source-url')!;
 const message = document.getElementById('message')!;
 const toast = document.getElementById('toast')!;
 const form = document.getElementById('open-form') as HTMLFormElement;
@@ -47,7 +49,8 @@ async function load(spec: string): Promise<void> {
     googleApiKey: import.meta.env.VITE_GOOGLE_API_KEY
   });
   sourceLink.href = pageUrl.href;
-  sourceLink.textContent = pageUrl.href;
+  sourceUrl.textContent = pageUrl.href;
+  sourceLink.appendChild(launchIcon.element({ className: 'nbyomu-SourceLink-icon' }));
   message.textContent = t('loading');
   // Errors name pageUrl: fetchUrl may carry the API key.
   const response = await fetch(fetchUrl).catch((error: unknown) => {
