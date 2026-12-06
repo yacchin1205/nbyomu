@@ -137,6 +137,27 @@ body.jp-ThemedContainer {
   background: var(--jp-layout-color2);
 }
 
+/* As the selected item of JupyterLab's table of contents. */
+.nbyomu-Toc li.nbyomu-mod-current button {
+  background: var(--jp-layout-color2);
+  box-shadow: inset 3px 0 0 var(--jp-brand-color1);
+  color: var(--jp-ui-font-color0);
+}
+
+/*
+ * Headings scrolled to stop below the sticky header, not under it: the
+ * header height added to the scroll margins JupyterLab gives them.
+ */
+.jp-RenderedHTMLCommon :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: calc(var(--nbyomu-header-height) + var(--jp-content-heading-margin-top));
+}
+
+.jp-RenderedHTMLCommon :is(h1, h2, h3, h4, h5, h6):first-child {
+  scroll-margin-top: calc(
+    var(--nbyomu-header-height) + 0.5 * var(--jp-content-heading-margin-top)
+  );
+}
+
 .nbyomu-Toc li[data-level='2'] button {
   padding-left: 20px;
 }
