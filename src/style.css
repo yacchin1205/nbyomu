@@ -4,6 +4,8 @@
  * overflow. The page itself has to scroll.
  */
 body.jp-ThemedContainer {
+  --nbyomu-header-height: 40px;
+
   overflow: visible;
   margin: 0;
   background: var(--jp-layout-color0);
@@ -16,10 +18,12 @@ body.jp-ThemedContainer {
   position: sticky;
   top: 0;
   z-index: 10;
+  box-sizing: border-box;
   display: flex;
   gap: 16px;
   align-items: center;
-  padding: 8px 16px;
+  height: var(--nbyomu-header-height);
+  padding: 0 16px;
   background: var(--jp-layout-color1);
   border-bottom: var(--jp-border-width) solid var(--jp-border-color1);
 }
@@ -36,7 +40,15 @@ body.jp-ThemedContainer {
   align-items: center;
   min-width: 0;
   margin-left: auto;
+  padding: 2px 6px;
+  border-radius: var(--jp-border-radius);
   color: var(--jp-ui-font-color2);
+  text-decoration: none;
+}
+
+.nbyomu-SourceLink:hover {
+  background: var(--jp-layout-color2);
+  color: var(--jp-ui-font-color1);
 }
 
 .nbyomu-SourceLink-url {
@@ -92,9 +104,9 @@ body.jp-ThemedContainer {
 
 .nbyomu-Toc {
   position: sticky;
-  top: 41px;
+  top: var(--nbyomu-header-height);
   flex: 0 0 260px;
-  max-height: calc(100vh - 41px);
+  max-height: calc(100vh - var(--nbyomu-header-height));
   overflow-y: auto;
   border-right: var(--jp-border-width) solid var(--jp-border-color2);
 }

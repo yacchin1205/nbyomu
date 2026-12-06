@@ -50,7 +50,7 @@ async function load(spec: string): Promise<void> {
   });
   sourceLink.href = pageUrl.href;
   sourceUrl.textContent = pageUrl.href;
-  sourceLink.appendChild(launchIcon.element({ className: 'nbyomu-SourceLink-icon' }));
+  sourceLink.prepend(launchIcon.element({ className: 'nbyomu-SourceLink-icon' }));
   message.textContent = t('loading');
   // Errors name pageUrl: fetchUrl may carry the API key.
   const response = await fetch(fetchUrl).catch((error: unknown) => {
