@@ -34,21 +34,47 @@ body.jp-ThemedContainer {
   text-decoration: none;
 }
 
-.nbyomu-SourceLink {
+.nbyomu-HeaderButton {
   display: flex;
   gap: 4px;
   align-items: center;
-  min-width: 0;
-  margin-left: auto;
   padding: 2px 6px;
+  border: none;
   border-radius: var(--jp-border-radius);
+  background: none;
   color: var(--jp-ui-font-color2);
+  font: inherit;
   text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.nbyomu-SourceLink:hover {
+.nbyomu-HeaderButton:hover {
   background: var(--jp-layout-color2);
   color: var(--jp-ui-font-color1);
+}
+
+.nbyomu-HeaderButton-icon {
+  display: flex;
+  flex: none;
+}
+
+.nbyomu-HeaderButton-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.nbyomu-SourceLink {
+  min-width: 0;
+  margin-left: auto;
+}
+
+.nbyomu-CopyLink {
+  flex: none;
+}
+
+body:not(.nbyomu-mod-viewing) .nbyomu-CopyLink {
+  display: none;
 }
 
 .nbyomu-SourceLink-url {
@@ -57,15 +83,6 @@ body.jp-ThemedContainer {
   white-space: nowrap;
 }
 
-.nbyomu-SourceLink-icon {
-  display: flex;
-  flex: none;
-}
-
-.nbyomu-SourceLink-icon svg {
-  width: 14px;
-  height: 14px;
-}
 
 .nbyomu-Home {
   max-width: 720px;

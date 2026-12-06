@@ -5,7 +5,7 @@ import '@jupyterlab/mathjax-extension/style/index.css';
 import './style.css';
 
 import type * as nbformat from '@jupyterlab/nbformat';
-import { launchIcon } from '@jupyterlab/ui-components';
+import { launchIcon, linkIcon } from '@jupyterlab/ui-components';
 import { language, t, translatePage } from './i18n';
 import { rejoinLines } from './multiline';
 import { renderNotebook } from './notebook';
@@ -19,10 +19,23 @@ const sourceLink = document.getElementById('source-link') as HTMLAnchorElement;
 const sourceUrl = document.getElementById('source-url')!;
 const message = document.getElementById('message')!;
 const toast = document.getElementById('toast')!;
+const copyLink = document.getElementById('copy-link')!;
 const form = document.getElementById('open-form') as HTMLFormElement;
 const input = document.getElementById('open-input') as HTMLInputElement;
 
 translatePage();
+
+function showToast(text: string): void {
+  toast.textContent = text;
+  toast.classList.add('nbyomu-mod-visible');
+  setTimeout(() => toast.classList.remove('nbyomu-mod-visible'), 1500);
+}
+
+copyLink.prepend(linkIcon.element({ className: 'nbyomu-HeaderButton-icon' }));
+copyLink.addEventListener('click', async () => {
+  await navigator.clipboard.writeText(location.href);
+  showToast(t('link.copied'));
+});
 
 function showError(error: unknown): never {
   message.textContent = String(error);
@@ -50,7 +63,7 @@ async function load(spec: string): Promise<void> {
   });
   sourceLink.href = pageUrl.href;
   sourceUrl.textContent = pageUrl.href;
-  sourceLink.prepend(launchIcon.element({ className: 'nbyomu-SourceLink-icon' }));
+  sourceLink.prepend(launchIcon.element({ className: 'nbyomu-HeaderButton-icon' }));
   message.textContent = t('loading');
   // Errors name pageUrl: fetchUrl may carry the API key.
   const response = await fetch(fetchUrl).catch((error: unknown) => {
@@ -73,9 +86,7 @@ async function load(spec: string): Promise<void> {
   const nodes = await renderNotebook(notebook, notebookHost, fetchUrl);
   new CellSelection(notebookHost, notebook.cells, nodes, count => {
     const plural = new Intl.PluralRules(language).select(count) === 'one' ? 'one' : 'other';
-    toast.textContent = t(`copied.${plural}`, { count });
-    toast.classList.add('nbyomu-mod-visible');
-    setTimeout(() => toast.classList.remove('nbyomu-mod-visible'), 1500);
+    showToast(t(`copied.${plural}`, { count }));
   });
   renderToc(notebookHost, tocHost);
   const title = notebookHost.querySelector('.jp-RenderedMarkdown h1');
